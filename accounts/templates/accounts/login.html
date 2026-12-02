@@ -4,8 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#174637">
+  <meta name="theme-color" content="#103b2e">
+  <link rel="icon" type="image/png" sizes="176x176" href="{% static 'images/brand/foodbankhub-icon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/brand/foodbankhub-icon.png' %}">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=20261110-signin-9">
+  <link rel="stylesheet" href="{% static 'css/brand.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/login-premium.css' %}?v=1">
   <script defer src="{% static 'js/form_validation.js' %}?v=4"></script>
   <title>Sign in · FoodBankHub</title>
 </head>
@@ -13,12 +18,11 @@
   <main class="login-layout">
     <section class="login-panel" aria-labelledby="login-title">
       <a class="login-brand" href="{% url 'login' %}" aria-label="FoodBankHub home">
-        <span class="login-brand-mark">FH</span>
-        <span><strong>FoodBankHub</strong><small>Food support, connected</small></span>
+        <img class="login-brand-icon" src="{% static 'images/brand/foodbankhub-round.png' %}" alt="FoodBankHub" style="width: 120px; height: auto; margin-bottom: -30px;">
       </a>
       <div class="login-intro">
         <span class="eyebrow-green">WELCOME BACK</span>
-        <h1 id="login-title">Login</h1>
+        <h1 id="login-title">Welcome back</h1>
         <p>Sign in to your FoodBankHub account.</p>
       </div>
       {% if pending_approval %}<div class="login-pending-notice" role="status"><strong>Account awaiting approval</strong><p>{{ pending_approval }}</p></div>{% endif %}
@@ -27,25 +31,22 @@
       <form method="post" class="login-form" novalidate>
         {% csrf_token %}
         <label for="login-email">Email address or phone number</label>
-        <input id="login-email" type="text" name="email" value="{{ email|default:'' }}" placeholder="you@example.com or 0123456789" autocomplete="username" required>
+        <div class="login-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><path d="m4.5 7 7.5 6 7.5-6"></path></svg><input id="login-email" type="text" name="email" value="{{ email|default:'' }}" placeholder="you@example.com or 0123456789" autocomplete="username" required></div>
         <label for="login-password">Password</label>
-        <input id="login-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <div class="login-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"></path></svg><input id="login-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required></div>
         <button type="submit">Log in <span aria-hidden="true">→</span></button>
       </form>
-      <div class="login-register">
-        <span>New to FoodBankHub?</span>
-        <a href="{% url 'needy_register' %}">Create an account</a>
-      </div>
-      <nav class="login-role-links" aria-label="Create an account for another role">
+      <nav class="login-role-links" aria-label="Register for an account">
         <span>Register as:</span>
-        <a href="{% url 'provider_register' %}">Food bank</a>
+        <a href="{% url 'provider_register' %}">Provider</a>
         <a href="{% url 'donor_register' %}">Donor</a>
         <a href="{% url 'supplier_register' %}">Supplier</a>
+        <a href="{% url 'needy_register' %}">Needy</a>
       </nav>
     </section>
     <aside class="login-story" aria-label="FoodBankHub community food support">
-      <img class="login-story-photo" src="{% static 'images/login-foodbank.png' %}" alt="Food bank volunteer organizing rice and pantry donations">
-      <div class="login-story-top"><span class="login-story-brand-mark">FH</span><span>FOODBANKHUB</span></div>
+      <img class="login-story-photo" src="{% static 'images/login-foodbank.png' %}" alt="A food bank volunteer in a hijab organizing pantry food">
+      <div class="login-story-top"><span>FOODBANKHUB · MALAYSIA</span></div>
       <div class="login-story-content">
         <h2>Good food.<br>Stronger communities.</h2>
         <p>Bringing food banks, donors, suppliers, and communities together.</p>

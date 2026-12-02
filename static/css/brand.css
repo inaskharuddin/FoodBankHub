@@ -1,0 +1,14 @@
+.brand { justify-content: center; min-height: 124px; height: auto; padding: 8px 16px; }
+.brand-logo { display: block; width: min(100%, 228px); height: auto; object-fit: contain; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.provider-footer { align-items: center; gap: 16px; }
+.footer-wordmark { display: block; width: 154px; height: auto; }
+.topbar-brand-icon { display: block; width: 38px; height: 38px; flex: none; padding: 2px; object-fit: contain; }
+.login-brand-logo { display: block; width: 136px; height: auto; padding: 4px; border-radius: 9px; background: #fbfaf6; }
+.login-story-icon { display: block; width: 46px; height: 46px; padding: 3px; border-radius: 10px; background: #fbfaf6; }
+.register-photo-brand { display: inline-flex; right: auto; align-items: center; padding: 6px 9px; border-radius: 8px; background: #fbfaf6; text-shadow: none; }
+.register-photo-brand > img { display: block; width: min(216px, 52vw); height: auto; }
+.system-error-logo { display: block; width: min(220px, 75%); height: auto; margin-bottom: 18px; }
+.needy-wordmark picture { display: block; }
+.needy-wordmark img { display: block; width: min(210px, 44vw); height: auto; }
+@media (max-width: 430px) { .needy-wordmark img { width: 48px; } }
+@media (max-width: 600px) { .provider-footer { align-items: flex-start; flex-direction: column; } }

@@ -4,16 +4,18 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Needy Portal{% endblock %} · FoodBankHub</title>
+  <link rel="icon" type="image/png" sizes="176x176" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="apple-touch-icon" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=form-validation-senior-3">
   <link rel="stylesheet" href="{% static 'css/needy_portal.css' %}">
+  <link rel="stylesheet" href="{% static 'css/brand.css' %}?v=1">
   <script defer src="{% static 'js/form_validation.js' %}?v=3"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="needy-body">
 <div class="needy-app">
   <header class="needy-header">
-    <a class="needy-wordmark" href="{% url 'needy_dashboard' %}"><span>SYSTEM</span><strong>FOODBANK<br>PLATFORM<br>NEEDY</strong></a>
-    <div class="needy-header-meta"><strong>FOODBANKHUB</strong><span>NEEDY PORTAL</span><span>{{ request.user.name }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="needy-logout-button" type="submit">Log out</button></form></div>
+    <a class="needy-wordmark" href="{% url 'needy_dashboard' %}" aria-label="FoodBankHub home"><picture><source media="(max-width: 430px)" srcset="{% static 'images/brand/foodbankhub-icon.png' %}"><img src="{% static 'images/brand/foodbankhub-horizontal.png' %}" alt="FoodBankHub"></picture></a>
+    <div class="needy-header-meta"><span>NEEDY PORTAL</span><span>{{ request.user.name }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="needy-logout-button" type="submit">Log out</button></form></div>
   </header>
   <main class="needy-main">
     {% if messages %}<div class="needy-messages">{% for message in messages %}<div class="needy-message notice-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>{% endif %}

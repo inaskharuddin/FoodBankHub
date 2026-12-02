@@ -4,8 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b3326">
   <title>{% block title %}Provider Portal{% endblock %} · FoodBankHub</title>
+  <link rel="icon" type="image/png" sizes="176x176" href="{% static 'images/brand/foodbankhub-round.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/brand/foodbankhub-icon.png' %}">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=provider-nav-priority-2">
+  <link rel="stylesheet" href="{% static 'css/brand.css' %}?v=1">
   <script defer src="{% static 'js/provider_portal.js' %}"></script>
   <script defer src="{% static 'js/form_validation.js' %}?v=4"></script>
   <script defer src="{% static 'js/provider_onboarding.js' %}?v=6"></script>
@@ -15,8 +20,7 @@
     <button class="sidebar-scrim" type="button" aria-label="Close navigation" data-sidebar-close></button>
     <aside class="provider-sidebar" id="provider-sidebar" aria-label="Provider navigation">
       <a class="brand" href="{% url 'provider_dashboard' %}">
-        <span class="brand-mark" aria-hidden="true">FH</span>
-        <span><strong>FoodBankHub</strong><small>Provider workspace</small></span>
+        <img class="brand-logo" src="{% static 'images/brand/foodbankhub-horizontal.png' %}" alt="FoodBankHub">
       </a>
       <nav class="provider-nav">
         <span class="nav-label">WORKSPACE</span>
@@ -35,6 +39,7 @@
     <div class="provider-main">
       <header class="provider-topbar">
         <button class="menu-toggle" type="button" aria-label="Toggle navigation" title="Toggle navigation" aria-controls="provider-sidebar" aria-expanded="true" data-sidebar-toggle><span></span><span></span><span></span></button>
+        <img class="topbar-brand-icon" src="{% static 'images/brand/foodbankhub-icon.png' %}" alt="">
         <div class="topbar-title"><span class="eyebrow">FOOD BANK MANAGEMENT</span><strong>{{ provider.food_bank_name|default:"Provider workspace" }}</strong></div>
         <a class="topbar-account" href="{% url 'provider_settings' %}" aria-label="Open profile"><span class="avatar">{{ request.user.name|first|upper }}</span><span class="account-name">{{ request.user.name }}</span><span class="account-caret">⌄</span></a>
       </header>
@@ -42,7 +47,7 @@
         {% if messages %}<div class="message-stack">{% for message in messages %}<div class="notice notice-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>{% endif %}
         {% block content %}{% endblock %}
       </main>
-      <footer class="provider-footer">FoodBankHub · Provider Portal <span>Food distribution, managed together.</span></footer>
+      <footer class="provider-footer"><img class="footer-wordmark" src="{% static 'images/brand/foodbankhub-wordmark.png' %}" alt="FoodBankHub"><span>Food distribution, managed together.</span></footer>
     </div>
   </div>
   <div id="provider-tour-config" hidden
