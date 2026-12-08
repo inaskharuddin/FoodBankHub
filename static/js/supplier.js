@@ -113,7 +113,7 @@
     { title: 'Purchase orders', text: 'Review provider requests here. Open an order to accept it or reject it with a reason, then update shipping and delivery.', url: config.dataset.ordersUrl, selector: '[data-tour="supplier-order-filters"]' },
     { title: 'Payouts and invoices', text: 'Track confirmed deliveries waiting for payment, review payout history, and download order invoices.', url: config.dataset.payoutsUrl, selector: '.tabs' },
     { title: 'Provider panel', text: 'See the food banks that selected your supplier catalog and can place purchase orders.', url: config.dataset.panelUrl, selector: '[data-tour="supplier-panel-content"]' },
-    { title: 'Profile and help', text: 'Manage editable business contact details here. Use Restart dashboard guide whenever you want to replay this tour.', url: config.dataset.profileUrl, selector: '.supplier-profile-form' },
+    { title: 'Profile and help', text: 'Manage your business contact details here. Use Application tour in your profile whenever you want to replay this guide.', url: config.dataset.profileUrl, selector: '.supplier-profile-form' },
   ];
   const backdrop = document.querySelector('[data-tour-backdrop]');
   const spotlight = document.querySelector('[data-tour-spotlight]');

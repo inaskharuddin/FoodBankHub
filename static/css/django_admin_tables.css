@@ -1,0 +1,20 @@
+/* Match the compact FoodBankHub table treatment in Django's built-in admin. */
+#changelist #result_list thead th,
+.module table thead th,
+#content-main table thead th {
+  padding: 6px 10px;
+  border-bottom: 1px solid #DFA941;
+  background: #fffaf0;
+}
+
+#changelist #result_list tbody td,
+.module table tbody td,
+#content-main table tbody td {
+  padding: 4px 9px;
+}
+
+#changelist #result_list tbody tr:not(.selected):hover > td,
+.module table tbody tr:not(.selected):hover > td,
+#content-main table tbody tr:not(.selected):hover > td {
+  background-color: #fff8e8;
+}

@@ -5,11 +5,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Donor Portal{% endblock %} · FoodBankHub</title>
   <link rel="icon" type="image/png" sizes="176x176" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="apple-touch-icon" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="manifest" href="{% static 'site.webmanifest' %}">
-  <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=form-validation-senior-3">
+  <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=application-tour-2">
   <link rel="stylesheet" href="{% static 'css/donor_portal.css' %}">
   <link rel="stylesheet" href="{% static 'css/donor_shopping.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/brand.css' %}?v=1">
-  <script defer src="{% static 'js/provider_portal.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/table_theme.css' %}?v=global-confirm-modal-1">
+  <link rel="stylesheet" href="{% static 'css/application_tour.css' %}?v=1">
+  <script defer src="{% static 'js/provider_portal.js' %}?v=global-confirm-modal-1"></script>
+  <script defer src="{% static 'js/global_confirm.js' %}?v=1"></script>
   <script defer src="{% static 'js/form_validation.js' %}?v=3"></script>
   <script defer src="{% static 'js/donor_shopping.js' %}?v=1"></script>
   {% block extra_head %}{% endblock %}
@@ -21,11 +24,11 @@
       <a class="brand" href="{% url 'donor_dashboard' %}"><img class="brand-logo" src="{% static 'images/brand/foodbankhub-horizontal.png' %}" alt="FoodBankHub"></a>
       <nav class="provider-nav">
         <span class="nav-label">YOUR DONATIONS</span>
-        <a class="nav-link {% if request.resolver_match.url_name == 'donor_dashboard' %}is-active{% endif %}" href="{% url 'donor_dashboard' %}"><span class="nav-icon">⌂</span>Dashboard</a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'provider_directory' %}is-active{% endif %}" href="{% url 'provider_directory' %}"><span class="nav-icon">⌖</span>Find providers</a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'donor_needs' %}is-active{% endif %}" href="{% url 'donor_needs' %}"><span class="nav-icon">♡</span>Urgent needs</a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'donor_cart' %}is-active{% endif %}" href="{% url 'donor_cart' %}"><span class="nav-icon">▣</span>Donation cart</a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'donation_history' %}is-active{% endif %}" href="{% url 'donation_history' %}"><span class="nav-icon">▤</span>Donation history</a>
+        <a data-tour="donor-nav-dashboard" class="nav-link {% if request.resolver_match.url_name == 'donor_dashboard' %}is-active{% endif %}" href="{% url 'donor_dashboard' %}"><span class="nav-icon">⌂</span>Dashboard</a>
+        <a data-tour="donor-nav-providers" class="nav-link {% if request.resolver_match.url_name == 'provider_directory' %}is-active{% endif %}" href="{% url 'provider_directory' %}"><span class="nav-icon">⌖</span>Find providers</a>
+        <a data-tour="donor-nav-needs" class="nav-link {% if request.resolver_match.url_name == 'donor_needs' %}is-active{% endif %}" href="{% url 'donor_needs' %}"><span class="nav-icon">♡</span>Urgent needs</a>
+        <a data-tour="donor-nav-cart" class="nav-link {% if request.resolver_match.url_name == 'donor_cart' %}is-active{% endif %}" href="{% url 'donor_cart' %}"><span class="nav-icon">▣</span>Donation cart</a>
+        <a data-tour="donor-nav-history" class="nav-link {% if request.resolver_match.url_name == 'donation_history' %}is-active{% endif %}" href="{% url 'donation_history' %}"><span class="nav-icon">▤</span>Donation history</a>
         <span class="nav-label donor-nav-label">ACCOUNT</span>
         <a class="nav-link {% if request.resolver_match.url_name == 'donor_profile' %}is-active{% endif %}" href="{% url 'donor_profile' %}"><span class="nav-icon">◉</span>My profile</a>
         <a class="nav-link" href="{% url 'impact_certificate' %}"><span class="nav-icon">✦</span>Impact certificate</a>
@@ -47,5 +50,7 @@
       <footer class="provider-footer"><img class="footer-wordmark" src="{% static 'images/brand/foodbankhub-wordmark.png' %}" alt="FoodBankHub"><span>Every contribution helps food reach families.</span></footer>
     </div>
   </div>
+  {% include "accounts/includes/global_confirm_modal.html" %}
+  {% include "accounts/includes/application_tour_overlay.html" %}
 </body>
 </html>

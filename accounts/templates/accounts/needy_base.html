@@ -5,10 +5,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Needy Portal{% endblock %} · FoodBankHub</title>
   <link rel="icon" type="image/png" sizes="176x176" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="apple-touch-icon" href="{% static 'images/brand/foodbankhub-icon.png' %}"><link rel="manifest" href="{% static 'site.webmanifest' %}">
-  <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=form-validation-senior-3">
+  <link rel="stylesheet" href="{% static 'css/provider_portal.css' %}?v=application-tour-2">
   <link rel="stylesheet" href="{% static 'css/needy_portal.css' %}">
   <link rel="stylesheet" href="{% static 'css/brand.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/table_theme.css' %}?v=global-confirm-modal-1">
+  <link rel="stylesheet" href="{% static 'css/application_tour.css' %}?v=1">
   <script defer src="{% static 'js/form_validation.js' %}?v=3"></script>
+  <script defer src="{% static 'js/global_confirm.js' %}?v=1"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="needy-body">
@@ -23,10 +26,12 @@
   </main>
 </div>
 <nav class="needy-bottom-nav" aria-label="Needy shortcuts">
-  <a class="{% if request.resolver_match.url_name == 'needy_dashboard' %}is-active{% endif %}" href="{% url 'needy_dashboard' %}"><span aria-hidden="true">⌂</span><small>[ HOME ]</small></a>
-  <a class="{% if request.resolver_match.url_name == 'needy_scan' %}is-active{% endif %}" href="{% url 'needy_scan' %}"><span aria-hidden="true">▦</span><small>[ SCAN ]</small></a>
-  <a class="{% if request.resolver_match.url_name == 'needy_history' %}is-active{% endif %}" href="{% url 'needy_history' %}"><span aria-hidden="true">◴</span><small>[ HISTORY ]</small></a>
-  <a class="{% if request.resolver_match.url_name == 'needy_provider_finder' %}is-active{% endif %}" href="{% url 'needy_provider_finder' %}"><span aria-hidden="true">⌖</span><small>[ FIND ]</small></a>
+  <a data-tour="needy-nav-home" class="{% if request.resolver_match.url_name == 'needy_dashboard' %}is-active{% endif %}" href="{% url 'needy_dashboard' %}"><span aria-hidden="true">⌂</span><small>[ HOME ]</small></a>
+  <a data-tour="needy-nav-scan" class="{% if request.resolver_match.url_name == 'needy_scan' %}is-active{% endif %}" href="{% url 'needy_scan' %}"><span aria-hidden="true">▦</span><small>[ SCAN ]</small></a>
+  <a data-tour="needy-nav-history" class="{% if request.resolver_match.url_name == 'needy_history' %}is-active{% endif %}" href="{% url 'needy_history' %}"><span aria-hidden="true">◴</span><small>[ HISTORY ]</small></a>
+  <a data-tour="needy-nav-find" class="{% if request.resolver_match.url_name == 'needy_provider_finder' %}is-active{% endif %}" href="{% url 'needy_provider_finder' %}"><span aria-hidden="true">⌖</span><small>[ FIND ]</small></a>
 </nav>
+{% include "accounts/includes/application_tour_overlay.html" %}
+{% include "accounts/includes/global_confirm_modal.html" %}
 </body>
 </html>

@@ -112,10 +112,13 @@ h1 { margin-bottom: 7px; color: var(--green); font-size: clamp(25px, 3vw, 32px);
 .data-table { width: 100%; border-collapse: collapse; text-align: left; }
 .data-table th { padding: 11px 15px; background: #f8faf8; color: #74827a; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .65px; white-space: nowrap; }
 .data-table td { padding: 13px 15px; border-top: 1px solid #edf1ee; color: #44524a; font-size: 11px; vertical-align: middle; }
-.data-table tr:hover td { background: #fbfcfb; }
+.data-table tr:hover td { background: #fff8e8; }
 .item-name { color: var(--ink); font-weight: 750; }
 .muted { color: var(--muted) !important; }
 .cell-actions { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.cell-actions form { display: inline-flex; margin: 0; }
+.cell-actions button.text-link { padding: 0; border: 0; background: transparent; color: #146345; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+.cell-actions button.text-link:hover { text-decoration: underline; }
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; font-size: 9px; line-height: 1; font-weight: 800; letter-spacing: .25px; text-transform: capitalize; white-space: nowrap; }
 .pill::before { width: 5px; height: 5px; content: ""; border-radius: 50%; background: currentColor; }
 .pill-active, .pill-delivered, .pill-paid { background: #eaf5ee; color: #227347; }
@@ -348,3 +351,6 @@ h1 { margin-bottom: 7px; color: var(--green); font-size: clamp(25px, 3vw, 32px);
 .csv-error-report ul { margin: 0; padding-left: 19px; font-size: 11px; line-height: 1.6; }
 @media (max-width: 900px) { .supplier-chart-grid { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .supplier-chart-card { padding: 15px; min-height: 340px; } .supplier-chart-card canvas { height: 235px; } .supplier-chart-legend { margin-left: 0; } }
+.supplier-product-cell { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 220px; }
+.supplier-product-cell img { order: 2; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 6px; background: #f1f3f2; object-fit: cover; }
+.supplier-product-no-image { order: 2; flex: 0 0 36px; width: 36px; padding: 4px 0; border-radius: 6px; background: #f1f3f2; color: #718078; font-size: 8px; text-align: center; }

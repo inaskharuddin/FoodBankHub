@@ -1,6 +1,10 @@
 from decimal import Decimal
+import tempfile
+from unittest.mock import patch
 
 from django.core import mail
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -59,6 +63,41 @@ class ProviderSupplierPanelTests(TestCase):
         self.assertFalse(ProviderSupplier.objects.filter(provider=self.provider, supplier=pending, status="ACTIVE").exists())
 
 
+class SupplierBulkUploadTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="catalog-supplier@example.test", name="Catalog Supplier", password="test-pass", role="SUPPLIER",
+        )
+        self.supplier = Supplier.objects.create(
+            user=self.user, business_name="Catalog Supplier", ssm_registration_no="CSV-SSM",
+            contact_person="Contact", phone="0101", bank_account="000", bank_name="Bank", is_approved=True,
+        )
+
+    def _upload(self):
+        csv_data = "name,category,unit,price,stock,Image_URL\nRice Jati,Staple food,10kg,38.00,0,https://images.example/rice.jpg\n"
+        return self.client.post(
+            reverse("supplier_product_upload"),
+            {"csv_file": SimpleUploadedFile("products.csv", csv_data.encode(), content_type="text/csv")},
+        )
+
+    @patch("inventory.views._download_csv_product_image")
+    def test_reupload_updates_existing_product_image_without_duplicate_name(self, download_image):
+        download_image.side_effect = lambda _url: ContentFile(b"image bytes", name="rice.jpg")
+        self.client.force_login(self.user)
+
+        with tempfile.TemporaryDirectory() as media_dir, override_settings(MEDIA_ROOT=media_dir):
+            first = self._upload()
+            second = self._upload()
+
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual(second.status_code, 200)
+            self.assertEqual(Item.objects.filter(name="Rice Jati").count(), 1)
+            product = SupplierProduct.objects.get(supplier=self.supplier)
+            self.assertEqual(product.item.name, "Rice Jati")
+            self.assertTrue(product.image.name.startswith("supplier_products/rice"))
+            self.assertEqual(product.image_url, "https://images.example/rice.jpg")
+
+
 class LowStockEmailTests(TestCase):
     def setUp(self):
         self.provider_user = User.objects.create_user(
@@ -70,7 +109,7 @@ class LowStockEmailTests(TestCase):
         )
         self.item = Item.objects.create(name="Rice", category="Grain", unit="kg")
         self.inventory = Inventory.objects.create(
-            provider=self.provider, item=self.item, quantity=2, threshold_level=3,
+            provider=self.provider, item=self.item, quantity=2,
         )
         from django.utils import timezone
         Forecast.objects.create(

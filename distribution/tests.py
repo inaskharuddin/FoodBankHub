@@ -27,7 +27,7 @@ class ProviderSelfReportTests(TestCase):
         )
         self.item = Item.objects.create(name="Rice", category="Grain", unit="kg")
         self.inventory = Inventory.objects.create(
-            provider=self.provider, item=self.item, quantity=10, threshold_level=2,
+            provider=self.provider, item=self.item, quantity=10,
         )
         ServiceArea.objects.create(provider=self.provider, postcode="43000", zone_name="Central")
         ProviderAllowance.objects.create(provider=self.provider, item=self.item, weekly_limit=10)

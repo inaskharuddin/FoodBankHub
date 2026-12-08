@@ -24,9 +24,56 @@
   </table>
   <button type="submit">Save estimated baseline</button>
 </form>
-<section class="history-browser"><h2>Saved historical records</h2><p>Choose a food item and month to view its demand history.</p>
-{% if has_history %}<form method="get" class="history-filter-form"><label for="history-item">Food item</label><select id="history-item" name="item" required><option value="">Select an item</option>{% for option in item_options %}<option value="{{ option.item_id }}" {% if selected_item == option.item_id|stringformat:"s" %}selected{% endif %}>{{ option.item__name }} ({{ option.item__unit }})</option>{% endfor %}</select><label for="history-month">Month</label><select id="history-month" name="month" required><option value="">Select a month</option>{% for option in month_options %}<option value="{{ option.value }}" {% if selected_month == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select><button type="submit">View records</button></form>
-{% if selected_item and selected_month %}<h3>{{ selected_item_name }} · {{ selected_month_label }}</h3>{% if history %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Quantity</th><th>Source</th><th>Supplier</th></tr></thead><tbody>{% for record in history %}<tr><td>{{ record.date|date:"D, M j, Y" }}</td><td>{{ record.quantity }} {{ record.item.unit }}</td><td>{{ record.get_source_display }}</td><td>{{ record.supplier.business_name|default:"Legacy / unknown" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No records exist for this item and month.</p>{% endif %}{% else %}<p class="muted">Select both filters to view saved records.</p>{% endif %}{% else %}<p>No historical records yet. Upload a CSV or enter a baseline above to start.</p>{% endif %}</section>
+<section class="history-browser">
+  <h2>Saved historical records</h2>
+  <p>Choose a food item and month to view its demand history.</p>
+  {% if has_history %}
+  <form method="get" class="history-filter-form">
+    <label for="history-item">Food item</label>
+    <select id="history-item" name="item" required>
+      <option value="">Select an item</option>
+      {% for option in item_options %}<option value="{{ option.item_id }}" {% if selected_item == option.item_id|stringformat:"s" %}selected{% endif %}>{{ option.item__name }} ({{ option.item__unit }})</option>{% endfor %}
+    </select>
+    <label for="history-month">Month</label>
+    <select id="history-month" name="month" required>
+      <option value="">Select a month</option>
+      {% for option in month_options %}<option value="{{ option.value }}" {% if selected_month == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}
+    </select>
+    <button type="submit">View records</button>
+  </form>
+  {% if selected_item and selected_month %}
+  <h3>{{ selected_item_name }} · {{ selected_month_label }}</h3>
+  {% if history %}
+  <div class="table-wrap">
+    <table class="history-record-table">
+      <thead>
+        <tr><th>Date</th><th>Quantity</th><th>Unit</th><th>Source</th><th aria-label="Actions"></th></tr>
+      </thead>
+      <tbody>
+        {% for record in history %}
+        <tr>
+          <td><time datetime="{{ record.date|date:'Y-m-d' }}">{{ record.date|date:'d/m/Y' }}</time></td>
+          <td><input form="edit-record-{{ record.history_id }}" data-history-quantity data-unit="{{ record.item.unit }}" type="number" name="quantity" min="0" step="1" value="{{ record.quantity }}" aria-label="Quantity" required></td>
+          <td><span class="history-unit">{{ record.item.unit }}</span></td>
+          <td><span class="history-source-badge history-source-{{ record.source|lower }}">{{ record.get_source_display }}</span></td>
+          <td>
+            <form id="edit-record-{{ record.history_id }}" method="post" action="{% url 'historical_data' %}?item={{ selected_item }}&amp;month={{ selected_month }}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="edit_history">
+              <input type="hidden" name="record_id" value="{{ record.history_id }}">
+              <span class="history-edit-status" data-quantity-status aria-live="polite"></span>
+              <button type="submit" class="history-save-button">Save quantity</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>No records exist for this item and month.</p>{% endif %}
+  {% else %}<p class="muted">Select both filters to view saved records.</p>{% endif %}
+  {% else %}<p>No historical records yet. Upload a CSV or enter a baseline above to start.</p>{% endif %}
+</section>
 <p><a href="{% url 'provider_dashboard' %}">Return to dashboard</a></p>
 {% endblock %}
 

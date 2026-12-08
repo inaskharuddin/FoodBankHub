@@ -1,0 +1,301 @@
+/* Shared compact gold treatment for every FoodBankHub application table. */
+body table > thead > tr > th {
+  padding: 6px 10px !important;
+  border-bottom: 1px solid #DFA941 !important;
+  background-color: #fffaf0 !important;
+}
+
+body table > tbody > tr > td {
+  padding: 4px 9px !important;
+}
+
+body table > tfoot > tr > th,
+body table > tfoot > tr > td {
+  padding: 4px 9px !important;
+}
+
+body table > tbody > tr:hover {
+  background-color: #fff8e8 !important;
+}
+
+body table > tbody > tr:hover > td {
+  background-color: #fff8e8 !important;
+}
+
+/* Food inventory stock table: denser alignment with a branded gold header. */
+.inventory-stock-table {
+  min-width: 820px;
+}
+
+.inventory-stock-table thead th {
+  text-align: center !important;
+}
+
+body table.inventory-stock-table > thead > tr > th {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #DFA941 !important;
+  background-color: #FCF9F2 !important;
+}
+
+body table.inventory-stock-table > tbody > tr > td {
+  padding: 12px 16px !important;
+}
+
+body table.inventory-stock-table > tbody > tr:hover > td {
+  background-color: #FDFBF7 !important;
+}
+
+.inventory-item-name {
+  color: #103B2E;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.inventory-number-heading,
+.inventory-number-cell {
+  text-align: right !important;
+}
+
+.inventory-quantity,
+.inventory-price {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.inventory-quantity strong,
+.inventory-price strong {
+  color: #103B2E;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-quantity small,
+.inventory-price small {
+  color: #818b84;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.inventory-stock-heading,
+.inventory-stock-cell {
+  text-align: center !important;
+}
+
+.inventory-stock-cell {
+  min-width: 145px;
+}
+
+.inventory-stock-meter {
+  width: 108px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9eeeb;
+  margin: 0 auto;
+}
+
+.inventory-stock-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #103B2E;
+}
+
+.inventory-stock-status {
+  display: inline-block;
+  margin-top: 5px;
+  color: #34734d;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.inventory-stock-status.is-low {
+  color: #a9473d;
+}
+
+.inventory-actions-heading,
+.inventory-actions-cell {
+  text-align: right !important;
+}
+
+.urgent-needs-table-panel table > thead > tr > th {
+  padding: 8px 11px !important;
+}
+
+.urgent-needs-table-panel table > tbody > tr > td {
+  padding: 8px 11px !important;
+}
+
+.urgent-needs-table-panel .urgent-need-actions {
+  gap: 6px;
+}
+
+.inventory-action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.inventory-action-buttons form {
+  display: flex;
+  flex: 0 0 112px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+}
+
+.inventory-action-buttons a.inventory-action-button,
+.inventory-action-buttons button.inventory-action-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 112px !important;
+  width: 112px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  transform: none !important;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.inventory-action-edit {
+  background: #DFA941;
+  color: #103B2E;
+}
+
+.inventory-action-buttons .inventory-action-edit:hover {
+  background: #C89532;
+  color: #103B2E;
+}
+
+.inventory-action-delete {
+  border-color: #DFA941;
+  background: #FDFBF7;
+  color: #DFA941;
+}
+
+.inventory-action-buttons .inventory-action-delete:hover {
+  background: #F5EBD4;
+  color: #8F6619;
+}
+
+.inventory-action-buttons .inventory-action-button:focus-visible {
+  outline: 3px solid rgba(223, 169, 65, .35);
+  outline-offset: 2px;
+}
+
+body.has-global-confirm { overflow: hidden; }
+
+.global-confirm-backdrop {
+  position: fixed;
+  z-index: 12000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(13, 27, 21, .66);
+}
+
+.global-confirm-backdrop[hidden] { display: none !important; }
+
+.global-confirm-modal {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 28px;
+  border: 1px solid #e7ebe8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(7, 28, 19, .28);
+  color: #26382e;
+}
+
+.global-confirm-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: #fff0ee;
+  color: #a83e35;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.global-confirm-modal h2 {
+  margin: 0 0 8px;
+  color: #103B2E;
+  font: 750 20px/1.3 Manrope, sans-serif;
+}
+
+.global-confirm-modal > p {
+  margin: 0;
+  color: #66736b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.global-confirm-item {
+  display: grid;
+  gap: 3px;
+  margin-top: 14px !important;
+  padding: 11px 12px;
+  border: 1px solid #f0e4c9;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #4d5b52 !important;
+}
+
+.global-confirm-item[hidden] { display: none !important; }
+.global-confirm-item strong { color: #103B2E; font-size: 12px; }
+.global-confirm-item small { color: #7d8981; font-size: 10px; }
+
+.global-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.global-confirm-actions button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: 700 12px Manrope, sans-serif;
+  cursor: pointer;
+}
+
+.global-confirm-cancel {
+  border-color: #d9e1dc !important;
+  background: #fff !important;
+  color: #34483c !important;
+}
+
+.global-confirm-cancel:hover { background: #f5f7f5 !important; }
+.global-confirm-accept.is-danger { background: #a83e35; color: #fff; }
+.global-confirm-accept.is-danger:hover { background: #8f332c; }
+.global-confirm-accept.is-primary { background: #103B2E; color: #fff; }
+.global-confirm-accept.is-primary:hover { background: #0b2d22; }
+.global-confirm-actions button:focus-visible { outline: 3px solid rgba(223, 169, 65, .5); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .global-confirm-modal { padding: 22px; }
+  .global-confirm-actions { flex-direction: column-reverse; }
+  .global-confirm-actions button { width: 100%; }
+}

@@ -20,7 +20,7 @@ Do not turn this into a generic charity landing page. It is an operational produ
 
 - Registers with organization name, email, phone, physical address, operating hours, service-area postcodes/zones, storefront/signage photo, supporting organization document, and password.
 - Waits for administrator approval; approval/rejection is communicated by email. Supplier panel is selected in profile management from approved suppliers, and only one preferred supplier is active at a time.
-- Manages food inventory, stock thresholds, supplier-linked item prices, historical consumption data, forecasts, alerts, donor-funded needs, purchase orders, deliveries, QR distribution, and reports.
+- Manages food inventory, supplier-linked item prices, historical consumption data, forecasts, shortage alerts, donor-funded needs, purchase orders, deliveries, QR distribution, and reports.
 - Has a unique QR code for its own food bank. The QR must bind needy reports to that provider.
 - Can confirm a delivery only after physically receiving the supplier order.
 
@@ -49,7 +49,7 @@ Do not turn this into a generic charity landing page. It is an operational produ
 ### Provider operating journey
 
 1. Register or sign in; see pending approval state if not yet approved.
-2. Set up inventory and stock thresholds.
+2. Set up inventory and current stock quantities.
 3. Choose one approved supplier in profile management.
 4. Upload existing consumption data (CSV) and/or enter optional estimated monthly baselines.
 5. Review 7-day and 30-day per-item forecasts, forecast history, and accuracy where enough actual data exists.
@@ -139,7 +139,7 @@ The current Django project uses a custom `accounts.User` with role and role-prof
 - `User` → one provider, supplier, or needy profile; donor information is carried by user/donation records.
 - Provider → selected supplier panel, service areas, inventory items, forecast snapshots, urgent needs, distribution reports, and purchase orders.
 - Supplier → supplier product catalog; product references a reusable food item/category and has supplier-maintained price/stock/status.
-- Provider inventory tracks current stock and threshold. Supplier price should remain the source of truth for donor-facing price.
+- Provider inventory tracks current stock quantities. Supplier price should remain the source of truth for donor-facing price.
 - Urgent need ties provider and food item to target/funded quantities and active/ordered status.
 - Purchase order ties provider + supplier; `POItem` ties order + supplier product with quantity, price snapshot, and subtotal.
 - Donation/payment records tie donor checkout to one provider and funded needs/lines; payments keep transaction status and receipt reference.

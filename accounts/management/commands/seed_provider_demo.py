@@ -56,12 +56,12 @@ class Command(BaseCommand):
         ServiceArea.objects.update_or_create(provider=provider, postcode="40100", defaults={"zone_name": "Seksyen 2-5"})
 
         catalog = [
-            ("Demo Rice", "Grain", "kg", Decimal("3.20"), 60, 12, 15),
-            ("Demo Canned Beans", "Canned food", "can", Decimal("2.50"), 80, 15, 40),
-            ("Demo Cooking Oil", "Oil", "bottle", Decimal("7.00"), 35, 8, 3),
+            ("Demo Rice", "Grain", "kg", Decimal("3.20"), 60, 15),
+            ("Demo Canned Beans", "Canned food", "can", Decimal("2.50"), 80, 40),
+            ("Demo Cooking Oil", "Oil", "bottle", Decimal("7.00"), 35, 3),
         ]
         products = []
-        for name, category, unit, price, supplier_stock, threshold, provider_stock in catalog:
+        for name, category, unit, price, supplier_stock, provider_stock in catalog:
             item = Item.objects.filter(name=name, category=category, unit=unit).first()
             if item is None:
                 item = Item.objects.create(name=name, category=category, unit=unit)
@@ -74,9 +74,9 @@ class Command(BaseCommand):
                 defaults={"price": price + Decimal("0.30"), "stock": supplier_stock // 2, "status": "ACTIVE"},
             )
             Inventory.objects.update_or_create(provider=provider, item=item, defaults={
-                "quantity": provider_stock, "threshold_level": threshold, "price_per_unit": price,
+                "quantity": provider_stock, "price_per_unit": price,
             })
-            products.append((item, product, price, threshold))
+            products.append((item, product, price))
 
         needy_user = self._user("demo.needy@foodbankhub.test", "Demo Needy User", "NEEDY")
         needy, _ = Needy.objects.update_or_create(user=needy_user, defaults={
@@ -95,7 +95,7 @@ class Command(BaseCommand):
         Forecast.objects.filter(provider=provider, run__isnull=True, forecast_type="DEMO").delete()
         previous_run = ForecastRun.objects.create(provider=provider, forecast_days=30)
         current_run = ForecastRun.objects.create(provider=provider, forecast_days=30)
-        for item, product, price, threshold in products:
+        for item, product, price in products:
             for age in range(1, 61):
                 day = today - timedelta(days=age)
                 quantity = max(1, 4 + ((age * (item.item_id % 7)) % 9))
@@ -166,7 +166,7 @@ class Command(BaseCommand):
             defaults={"price": Decimal("1.80"), "stock": 100, "status": "ACTIVE"},
         )
         Inventory.objects.update_or_create(provider=second_provider, item=noodles, defaults={
-            "quantity": 5, "threshold_level": 10, "price_per_unit": noodles_product.price,
+            "quantity": 5, "price_per_unit": noodles_product.price,
         })
         second_need, _ = UrgentNeed.objects.update_or_create(
             provider=second_provider, item=noodles, status="OPEN",

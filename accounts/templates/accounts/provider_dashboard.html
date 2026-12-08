@@ -6,31 +6,19 @@
   <div class="heading-actions"><form method="post" action="{% url 'provider_tour_restart' %}" data-tour-restart-form>{% csrf_token %}<button class="button button-tour" type="submit">Application tour</button></form><a class="button button-secondary" href="{% url 'view_forecast' %}">View forecast</a><a class="button" href="{% url 'inventory_add' %}">＋ Add inventory</a></div>
 </section>
 
-{% if low_stock_count %}<div class="notice notice-warning status-callout"><span class="callout-icon">!</span><div><strong>{{ low_stock_count }} inventory item{{ low_stock_count|pluralize }} at or below threshold</strong><p>Review stock alerts and decide whether to create a supplier order.</p></div><a class="button button-secondary" href="{% url 'low_stock_alerts' %}">Review alerts</a></div>{% endif %}
+{% if out_of_stock_count %}<div class="notice notice-warning status-callout"><span class="callout-icon">!</span><div><strong>{{ out_of_stock_count }} inventory item{{ out_of_stock_count|pluralize }} out of stock</strong><p>Review forecast shortages and decide whether to create a supplier order.</p></div><a class="button button-secondary" href="{% url 'low_stock_alerts' %}">Review alerts</a></div>{% endif %}
 
 <section class="dashboard-grid" aria-label="Provider summary">
   <article class="stat-card"><div><span class="stat-label">Inventory items</span><strong class="stat-value">{{ inventory_count }}</strong><span class="stat-note">Food items with tracked stock</span></div><span class="stat-icon">▦</span></article>
   <article class="stat-card"><div><span class="stat-label">Active urgent needs</span><strong class="stat-value">{{ open_need_count }}</strong><span class="stat-note">Forecast-driven donor needs</span></div><span class="stat-icon red">♡</span></article>
   <article class="stat-card"><div><span class="stat-label">Open supplier orders</span><strong class="stat-value">{{ active_order_count }}</strong><span class="stat-note">Pending, accepted or shipped</span></div><span class="stat-icon gold">▤</span></article>
-  <article class="stat-card"><div><span class="stat-label">Items needing attention</span><strong class="stat-value">{{ low_stock_count }}</strong><span class="stat-note">At or below your stock threshold</span></div><span class="stat-icon {% if low_stock_count %}red{% else %}blue{% endif %}">{% if low_stock_count %}!{% else %}✓{% endif %}</span></article>
-</section>
-
-<section class="panel" aria-labelledby="quick-actions-title">
-  <div class="panel-heading"><div><span class="eyebrow-green">GET THINGS DONE</span><h2 id="quick-actions-title">Quick actions</h2></div><span class="muted">Common tasks</span></div>
-  <div class="quick-actions">
-    <a class="quick-action" href="{% url 'inventory_list' %}"><span class="quick-action-icon">▦</span><span>View inventory</span><small>See quantities and supplier prices</small></a>
-    <a class="quick-action" href="{% url 'low_stock_alerts' %}"><span class="quick-action-icon">⌕</span><span>Stock alerts</span><small>Review low stock and suggested orders</small></a>
-    <a class="quick-action" href="{% url 'provider_urgent_needs' %}"><span class="quick-action-icon">♡</span><span>Donor needs</span><small>Track funding progress</small></a>
-    <a class="quick-action" href="{% url 'purchase_order_list' %}"><span class="quick-action-icon">▤</span><span>Supplier orders</span><small>Create and track purchase orders</small></a>
-    <a class="quick-action" href="{% url 'view_forecast' %}"><span class="quick-action-icon">⌁</span><span>Demand forecast</span><small>Plan for the next 7 or 30 days</small></a>
-    <a class="quick-action" href="{% url 'provider_self_report_qr' %}" data-tour="needy-report-qr"><span class="quick-action-icon">▧</span><span>Get reporting QR</span><small>Print and display it so Needy users can report distributions</small></a>
-  </div>
+  <article class="stat-card"><div><span class="stat-label">Out of stock</span><strong class="stat-value">{{ out_of_stock_count }}</strong><span class="stat-note">Items with no quantity on hand</span></div><span class="stat-icon {% if out_of_stock_count %}red{% else %}blue{% endif %}">{% if out_of_stock_count %}!{% else %}✓{% endif %}</span></article>
 </section>
 
 <section class="workspace-status" aria-label="Food bank setup and system status">
   <article class="status-tile"><span class="status-tile-icon">◎</span><div><span class="stat-label">Preferred supplier</span>{% if selected_supplier %}<strong>{{ selected_supplier.supplier.business_name }}</strong><small>Supplier panel active</small>{% else %}<strong>No supplier selected</strong><small>Choose an approved supplier to order food</small><a href="{% url 'provider_settings' %}">Choose supplier →</a>{% endif %}</div></article>
   <article class="status-tile"><span class="status-tile-icon gold">⌁</span><div><span class="stat-label">Latest forecast</span>{% if latest_forecast_run %}<strong>{{ latest_forecast_run.forecast_days }}-day snapshot</strong><small>Saved {{ latest_forecast_run.created_at|date:"M j, Y · H:i" }}</small><a href="{% url 'view_forecast' %}">Open forecast →</a>{% else %}<strong>Not generated yet</strong><small>Add historical demand to start planning</small><a href="{% url 'historical_data' %}">Add demand data →</a>{% endif %}</div></article>
-  <article class="status-tile"><span class="status-tile-icon blue">⌖</span><div><span class="stat-label">Service coverage</span><strong>{{ provider.service_areas.count }} area{{ provider.service_areas.count|pluralize }}</strong><small>Postcodes checked during QR self-reporting</small><a href="{% url 'service_area_manage' %}">Manage areas →</a></div></article>
+  <article class="status-tile"><span class="status-tile-icon blue">⌖</span><div><span class="stat-label">Service coverage &amp; reporting</span><strong>{{ provider.service_areas.count }} area{{ provider.service_areas.count|pluralize }}</strong><small>Postcodes checked during QR self-reporting</small><a href="{% url 'service_area_manage' %}">Manage areas →</a><a href="{% url 'provider_self_report_qr' %}" data-tour="needy-report-qr">Get reporting QR →</a></div></article>
 </section>
 
 <section class="dashboard-columns" aria-label="Food bank activity charts">
@@ -55,5 +43,5 @@
   </tbody></table></div>
 </section>
 
-<section class="inline-links"><a href="{% url 'provider_settings' %}">Manage food bank profile</a><a href="{% url 'service_area_manage' %}">Manage service areas</a><a href="{% url 'provider_self_report_qr' %}">Download Needy self-report QR</a><a href="{% url 'historical_data' %}">Upload historical demand CSV</a><a href="{% url 'offline_paper_log' %}">Download offline paper log</a></section>
+<section class="inline-links"><a href="{% url 'provider_settings' %}">Manage food bank profile</a><a href="{% url 'service_area_manage' %}">Manage service areas</a><a href="{% url 'historical_data' %}">Upload historical demand CSV</a><a href="{% url 'offline_paper_log' %}">Download offline paper log</a></section>
 {% endblock %}

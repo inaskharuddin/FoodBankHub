@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import textwrap
 from django.db.models import Avg, Sum
 from django.urls import reverse
@@ -31,6 +32,23 @@ from orders.models import PurchaseOrder
 
 
 SANDBOX_API = "https://www.billplz-sandbox.com/api/v3/bills"
+MALAYSIAN_STATES = (
+    "Johor", "Kedah", "Kelantan", "Melaka", "Negeri Sembilan", "Pahang",
+    "Perak", "Perlis", "Pulau Pinang", "Sabah", "Sarawak", "Selangor",
+    "Terengganu", "Kuala Lumpur", "Labuan", "Putrajaya",
+)
+STATE_ALIASES = {"Penang": "Pulau Pinang", "Wilayah Persekutuan Kuala Lumpur": "Kuala Lumpur"}
+
+
+def _provider_state(address):
+    value = address or ""
+    for state in MALAYSIAN_STATES:
+        if re.search(r"\b" + re.escape(state) + r"\b", value, re.IGNORECASE):
+            return state
+    for alias, state in STATE_ALIASES.items():
+        if re.search(r"\b" + re.escape(alias) + r"\b", value, re.IGNORECASE):
+            return state
+    return "Unspecified"
 
 
 @role_required("DONOR")
@@ -126,19 +144,37 @@ def provider_directory(request):
     providers = Provider.objects.filter(is_approved=True, user__is_active=True).select_related("user").order_by("food_bank_name")
     provider_data = []
     for provider in providers:
+        state = _provider_state(provider.address)
+        needs = list(provider.urgent_needs.filter(status="OPEN", remaining_quantity__gt=0).select_related("item").order_by("created_at"))
+        relationship = ProviderSupplier.objects.filter(provider=provider, status="ACTIVE").select_related("supplier").first()
+        products = list(relationship.supplier.products.filter(status="ACTIVE").select_related("item").order_by("item__name")) if relationship else []
         provider_data.append({
             "provider": provider,
+            "state": state,
+            "needs": needs,
+            "supplier": relationship.supplier if relationship else None,
+            "products": products,
             "lat": float(provider.latitude) if provider.latitude is not None else None,
             "lng": float(provider.longitude) if provider.longitude is not None else None,
         })
+    directory_providers = [{
+        "id": row["provider"].provider_id,
+        "name": row["provider"].food_bank_name,
+        "address": row["provider"].address,
+        "phone": row["provider"].phone,
+        "hours": row["provider"].operating_hours,
+        "state": row["state"],
+        "lat": row["lat"],
+        "lng": row["lng"],
+        "url": reverse("provider_public_profile", args=[row["provider"].provider_id]),
+        "needs": [{"name": need.item.name, "remaining": need.remaining_quantity, "unit": need.item.unit} for need in row["needs"]],
+        "supplier": row["supplier"].business_name if row["supplier"] else "",
+        "products": [product.item.name for product in row["products"]],
+    } for row in provider_data]
     return render(request, "donations/provider_directory.html", {
         "provider_data": provider_data,
-        "map_providers": [{
-            "name": d["provider"].food_bank_name,
-            "address": d["provider"].address,
-            "lat": d["lat"], "lng": d["lng"],
-            "url": reverse("provider_public_profile", args=[d["provider"].provider_id]),
-        } for d in provider_data if d["lat"] is not None and d["lng"] is not None],
+        "directory_providers": directory_providers,
+        "malaysian_states": MALAYSIAN_STATES,
     })
 
 @role_required("DONOR")

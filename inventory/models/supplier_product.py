@@ -25,6 +25,8 @@ class SupplierProduct(models.Model):
 
     image = models.ImageField(upload_to="supplier_products/", null=True, blank=True)
 
+    image_url = models.URLField(max_length=2000, blank=True, default="")
+
     stock = models.PositiveIntegerField(default=0)
 
     status = models.CharField(

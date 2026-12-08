@@ -2,7 +2,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="needy-page-shell needy-dashboard">
-  <header class="needy-page-heading"><h1>DASHBOARD OVERVIEW</h1><p>[ Weekly Allowance Tracking ]</p></header>
+  <header class="needy-page-heading" data-tour="needy-dashboard-intro"><div><h1>DASHBOARD OVERVIEW</h1><p>[ Weekly Allowance Tracking ]</p></div><form method="post" action="{% url 'application_tour_restart' %}" data-tour-restart-form>{% csrf_token %}<button class="needy-tour-button" type="submit">Application tour</button></form></header>
   <section class="needy-wire-panel"><h2>Your registered address</h2><div class="needy-address-box">{{ needy.address }}, {{ needy.city }}, {{ needy.state }} {{ needy.postcode }}</div><small>* This address is used for service area verification</small></section>
   <section class="needy-wire-panel needy-reset-notice"><span>WEEKLY RESET NOTICE</span><p>Your allowance resets every Monday. This week began {{ week_start|date:"j M Y" }}.</p></section>
   <section class="needy-wire-panel"><h2>WEEKLY ALLOWANCE STATUS</h2><div class="needy-allowance-list">

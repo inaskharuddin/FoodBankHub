@@ -1,12 +1,16 @@
-document.addEventListener("submit", (event) => {
-  const saveForm = event.target.closest("[data-admin-save-confirm]");
-  if (saveForm && !window.confirm("Save these changes to the user account? Please verify the details before continuing.")) {
-    event.preventDefault();
-    return;
-  }
+// Keep older admin account forms compatible with the shared confirmation modal.
+document.querySelectorAll("form[data-admin-action-confirm]").forEach((form) => {
+  form.dataset.confirmModal = "";
+  form.dataset.confirmTitle ||= "Confirm account action";
+  form.dataset.confirmMessage ||= form.dataset.adminActionConfirm;
+  form.dataset.confirmLabel ||= "Continue";
+  form.dataset.confirmVariant ||= "danger";
+});
 
-  const actionForm = event.target.closest("[data-admin-action-confirm]");
-  if (actionForm && !window.confirm(actionForm.dataset.adminActionConfirm)) {
-    event.preventDefault();
-  }
+document.querySelectorAll("form[data-admin-save-confirm]").forEach((form) => {
+  form.dataset.confirmModal = "";
+  form.dataset.confirmTitle ||= "Save account changes?";
+  form.dataset.confirmMessage ||= "Please review the details before updating this user account.";
+  form.dataset.confirmLabel ||= "Save changes";
+  form.dataset.confirmVariant ||= "primary";
 });

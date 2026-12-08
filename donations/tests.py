@@ -61,6 +61,12 @@ class BillplzDonationFlowTests(TestCase):
         self.client.force_login(self.provider.user)
         self.assertEqual(self.client.get(reverse("donor_needs")).status_code, 302)
 
+    def test_donor_dashboard_provider_action_matches_application_tour_button(self):
+        self.client.force_login(self.donor)
+        dashboard = self.client.get(reverse("donor_dashboard"))
+        self.assertContains(dashboard, 'class="button button-tour" data-tour="donor-explore"')
+        self.assertNotContains(dashboard, "Browse urgent needs")
+
     def test_donor_can_add_need_to_cart_and_quantity_is_capped(self):
         self.client.force_login(self.donor)
         response = self.client.post(reverse("add_need_to_cart", args=[self.need.urgent_need_id]), {"quantity": "2"})
@@ -94,7 +100,12 @@ class BillplzDonationFlowTests(TestCase):
 
     def test_provider_directory_and_profile_are_donor_only(self):
         self.client.force_login(self.donor)
-        self.assertContains(self.client.get(reverse("provider_directory")), "Food Bank")
+        directory = self.client.get(reverse("provider_directory"))
+        self.assertContains(directory, "Food Bank")
+        self.assertContains(directory, 'id="provider-search"')
+        self.assertContains(directory, 'id="provider-state-filter"')
+        self.assertContains(directory, 'id="selected-provider-panel"')
+        self.assertContains(directory, '"state": "Kuala Lumpur"')
         self.assertContains(self.client.get(reverse("provider_public_profile", args=[self.provider.provider_id])), "0123456789")
         self.client.force_login(self.provider.user)
         self.assertEqual(self.client.get(reverse("provider_directory")).status_code, 302)

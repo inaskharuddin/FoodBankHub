@@ -18,7 +18,7 @@ def refresh_alerts(provider, days):
     today = timezone.localdate()
     rows = Inventory.objects.filter(provider=provider).values(
         "item_id", "item__name", "item__category", "item__unit",
-    ).annotate(current_stock=Sum("quantity"), threshold_level=Sum("threshold_level"))
+    ).annotate(current_stock=Sum("quantity"))
     forecasts = current_forecasts(provider).filter(
         forecast_date__gt=today, forecast_date__lte=today + timedelta(days=days),
     ).values("item_id").annotate(forecast_demand=Sum("predicted_quantity"))
@@ -27,21 +27,20 @@ def refresh_alerts(provider, days):
     for row in rows:
         demand = Decimal(by_item.get(row["item_id"], 0) or 0)
         stock = Decimal(row["current_stock"] or 0)
-        threshold = Decimal(row["threshold_level"] or 0)
         required = demand * Decimal("1.1")
         shortage = max(Decimal("0"), required - stock)
-        if shortage <= 0 and stock > threshold:
+        if shortage <= 0:
             continue
         coverage = (stock / (demand / Decimal(days)) * Decimal(24)) if demand else None
         alerts.append({
             "item_id": row["item_id"], "name": row["item__name"],
             "category": row["item__category"], "unit": row["item__unit"],
             "forecast_demand": demand, "required_stock": required,
-            "current_stock": stock, "threshold_level": threshold,
+            "current_stock": stock,
             "shortage": shortage,
-            "suggested_order": ceil(max(shortage, threshold - stock, Decimal("0"))),
+            "suggested_order": ceil(shortage),
             "priority": "HIGH" if coverage is not None and coverage < 48 else "NORMAL",
-            "reason": "Less than 48 hours of projected stock remains." if coverage is not None and coverage < 48 else "Forecast demand exceeds stock with 10% safety buffer or reached the stock threshold.",
+            "reason": "Less than 48 hours of projected stock remains." if coverage is not None and coverage < 48 else "Forecast demand exceeds stock with 10% safety buffer.",
         })
     email_new_low_stock_alerts(provider, alerts, days)
 

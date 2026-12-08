@@ -1,11 +1,151 @@
 {% extends 'accounts/donor_base.html' %}
-{% block title %}Find providers{% endblock %}{% block topbar_title %}Find food banks{% endblock %}
+{% block title %}Find providers{% endblock %}
+{% block topbar_title %}Find food banks{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
-{% block content %}<h1 class="donor-page-title">Find providers to support</h1><p class="donor-page-intro">Explore registered food banks and open a provider page to view its current needs and food items.</p>
-<section class="donor-card"><div class="donor-card-header"><div><h2>Explore the map</h2><p>Zoom and drag to find food banks around Malaysia.</p></div></div><div class="donor-map-tools"><button type="button" class="button button-secondary" id="distance-button">Show distance from my location</button><span id="location-status" aria-live="polite"></span></div><div class="donor-map" id="provider-map" aria-label="Map of food bank providers"></div><small class="muted">Map markers are shown for providers with saved coordinates. Provider listings remain available below.</small></section>
-<section class="donor-section-heading"><div><h2>Food banks</h2><p>{{ provider_data|length }} provider(s) listed · Select a provider to see its needs.</p></div></section>
-<div class="donor-provider-grid">{% for entry in provider_data %}<article class="provider-card"><div class="provider-card-head"><div><h2><a href="{% url 'provider_public_profile' entry.provider.provider_id %}">{{ entry.provider.food_bank_name }}</a></h2><p>{{ entry.provider.address }}</p><p>☎ {{ entry.provider.phone }}</p></div><a class="button button-secondary" href="{% url 'provider_public_profile' entry.provider.provider_id %}">View provider</a></div><p>Open this provider page to browse its available food items and current urgent needs.</p></article>{% empty %}<div class="donor-card donor-empty">No providers are registered yet.</div>{% endfor %}</div>
-<datalist id="common-quantities"><option value="1"><option value="5"><option value="10"></datalist>{{ map_providers|json_script:"provider-map-data" }}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-(() => { const dataNode=document.getElementById("provider-map-data"), mapNode=document.getElementById("provider-map"); if(!dataNode||!mapNode||!window.L)return; const providers=JSON.parse(dataNode.textContent); const map=L.map(mapNode).setView([4.2105,101.9758],6); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map); const markers=[]; let origin=null; const km=(a,b)=>{const r=v=>v*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),x=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}; const popup=p=>{const box=document.createElement("div"),name=document.createElement("strong"),address=document.createElement("p"),distance=document.createElement("p"),link=document.createElement("a");name.textContent=p.name;address.textContent=p.address;distance.textContent=origin?`${km(origin,[p.lat,p.lng]).toFixed(1)} km away`:"Open provider page to view current needs";link.href=p.url;link.textContent="View provider";box.append(name,address,distance,link);return box}; providers.forEach(p=>{const marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup(popup(p));markers.push({marker,p})});if(providers.length)map.fitBounds(providers.map(p=>[p.lat,p.lng]),{padding:[20,20],maxZoom:12});const button=document.getElementById("distance-button"),status=document.getElementById("location-status");button.addEventListener("click",()=>{if(!navigator.geolocation){status.textContent="Location is unavailable in this browser.";return}status.textContent="Requesting location permission…";navigator.geolocation.getCurrentPosition(pos=>{origin=[pos.coords.latitude,pos.coords.longitude];status.textContent="Distance is shown when you open a marker.";markers.forEach(({marker,p})=>marker.setPopupContent(popup(p)))},()=>status.textContent="Location permission was unavailable. Provider listings still work.")}) })();
-</script>{% endblock %}
+{% block content %}
+<h1 class="donor-page-title">Find providers to support</h1>
+<p class="donor-page-intro">Search local food banks, explore the map, and choose a provider to see its needs and food items.</p>
+
+<section class="donor-card provider-explorer">
+  <div class="donor-card-header"><div><h2>Explore providers</h2><p>Zoom and drag around Malaysia. Select a marker to see provider details below.</p></div></div>
+  <div class="provider-filter-bar">
+    <label for="provider-search">Search by provider name<input id="provider-search" type="search" placeholder="e.g. Surau Platinum" autocomplete="off"></label>
+    <label for="provider-state-filter">Filter by state<select id="provider-state-filter"><option value="">All states</option>{% for state in malaysian_states %}<option value="{{ state }}">{{ state }}</option>{% endfor %}<option value="unspecified">Unspecified</option></select></label>
+    <button type="button" class="button button-secondary" id="distance-button">Show distance from my location</button>
+  </div>
+  <div class="provider-map-status" aria-live="polite"><span id="provider-result-count">{{ provider_data|length }} provider(s)</span><span id="location-status"></span></div>
+  <div class="donor-map" id="provider-map" aria-label="Map of food bank providers"></div>
+  <section class="selected-provider-panel" id="selected-provider-panel" aria-live="polite">
+    <div class="selected-provider-placeholder"><span class="donor-action-icon">⌖</span><div><strong>Select a map marker or provider card</strong><p>Provider address, contact details, open needs, and available food items will appear here.</p></div></div>
+  </section>
+  <small class="muted">Map markers appear for providers with saved coordinates. All listed providers remain searchable below.</small>
+</section>
+
+<section class="donor-section-heading"><div><h2>Food banks</h2><p id="provider-list-summary">{{ provider_data|length }} provider(s) listed</p></div></section>
+<div class="donor-provider-grid provider-directory-grid" id="provider-directory-list">
+{% for entry in provider_data %}
+  <article class="provider-card" data-provider-card data-provider-id="{{ entry.provider.provider_id }}" data-provider-name="{{ entry.provider.food_bank_name|lower }}" data-provider-state="{{ entry.state|lower }}">
+    <div class="provider-card-head"><div><h2>{{ entry.provider.food_bank_name }}</h2><p>{{ entry.state }}</p></div><button class="button button-secondary" type="button" data-select-provider="{{ entry.provider.provider_id }}">Show details</button></div>
+    <p>{{ entry.provider.address }}</p><p>☎ {{ entry.provider.phone }}</p>
+    <p class="provider-card-needs">{% if entry.needs %}{{ entry.needs|length }} open need{{ entry.needs|length|pluralize }}{% else %}No open urgent needs listed{% endif %}</p>
+    <a href="{% url 'provider_public_profile' entry.provider.provider_id %}">View provider page →</a>
+  </article>
+{% empty %}<div class="donor-card donor-empty">No providers are registered yet.</div>{% endfor %}
+</div>
+{{ directory_providers|json_script:"provider-map-data" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+  const dataNode = document.getElementById("provider-map-data");
+  const mapNode = document.getElementById("provider-map");
+  if (!dataNode || !mapNode || !window.L) return;
+  const providers = JSON.parse(dataNode.textContent);
+  const markers = new Map();
+  const cards = [...document.querySelectorAll("[data-provider-card]")];
+  const panel = document.getElementById("selected-provider-panel");
+  const search = document.getElementById("provider-search");
+  const stateFilter = document.getElementById("provider-state-filter");
+  const resultCount = document.getElementById("provider-result-count");
+  const listSummary = document.getElementById("provider-list-summary");
+  const map = L.map(mapNode).setView([4.2105, 101.9758], 6);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  }).addTo(map);
+  let origin = null;
+  let selectedId = null;
+  const located = providers.filter(provider => provider.lat !== null && provider.lng !== null);
+  const km = (a, b) => {
+    const radians = value => value * Math.PI / 180;
+    const dLat = radians(b[0] - a[0]), dLng = radians(b[1] - a[1]);
+    const value = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a[0])) * Math.cos(radians(b[0])) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+  };
+  const makePopup = provider => {
+    const box = document.createElement("div");
+    const name = document.createElement("strong"); name.textContent = provider.name;
+    const address = document.createElement("p"); address.textContent = `${provider.address} · ${provider.state}`;
+    const button = document.createElement("button"); button.type = "button"; button.className = "map-provider-select"; button.textContent = "Show details below";
+    button.addEventListener("click", () => selectProvider(provider.id, false));
+    box.append(name, address, button);
+    return box;
+  };
+  const selectProvider = (providerId, openPopup = true) => {
+    const provider = providers.find(item => String(item.id) === String(providerId));
+    if (!provider) return;
+    selectedId = String(provider.id);
+    panel.replaceChildren();
+    const top = document.createElement("div"); top.className = "selected-provider-top";
+    const heading = document.createElement("div");
+    const kicker = document.createElement("span"); kicker.className = "eyebrow"; kicker.textContent = provider.state;
+    const title = document.createElement("h3"); title.textContent = provider.name;
+    heading.append(kicker, title);
+    const link = document.createElement("a"); link.className = "button"; link.href = provider.url; link.textContent = "View provider page";
+    top.append(heading, link); panel.append(top);
+    const info = document.createElement("div"); info.className = "selected-provider-info";
+    [["Address", provider.address], ["Contact", provider.phone], ["Opening hours", provider.hours], ["Supplier", provider.supplier || "Not listed"]].forEach(([label, value]) => {
+      const item = document.createElement("div"); const caption = document.createElement("small"); caption.textContent = label;
+      const detail = document.createElement("strong"); detail.textContent = value || "Not provided"; item.append(caption, detail); info.append(item);
+    });
+    panel.append(info);
+    const needsHeading = document.createElement("h4"); needsHeading.textContent = "Open urgent needs"; panel.append(needsHeading);
+    const needs = document.createElement("p"); needs.textContent = provider.needs.length ? provider.needs.map(need => `${need.name} · ${need.remaining} ${need.unit} remaining`).join("  ·  ") : "No open urgent needs at the moment."; panel.append(needs);
+    const productsHeading = document.createElement("h4"); productsHeading.textContent = "Available food items"; panel.append(productsHeading);
+    const products = document.createElement("p"); products.textContent = provider.products.length ? provider.products.join(", ") : "No active supplier items are listed."; panel.append(products);
+    cards.forEach(card => card.classList.toggle("is-selected", card.dataset.providerId === selectedId));
+    const markerEntry = markers.get(selectedId);
+    if (markerEntry) {
+      map.panTo(markerEntry.provider.latLng);
+      if (openPopup) markerEntry.marker.openPopup();
+    }
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  located.forEach(provider => {
+    const marker = L.marker([provider.lat, provider.lng]).addTo(map).bindPopup(makePopup(provider));
+    provider.latLng = [provider.lat, provider.lng];
+    marker.on("click", () => selectProvider(provider.id, false));
+    markers.set(String(provider.id), { marker, provider });
+  });
+  if (located.length) map.fitBounds(located.map(provider => [provider.lat, provider.lng]), { padding: [20, 20], maxZoom: 12 });
+  const applyFilters = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const selectedState = stateFilter.value.toLocaleLowerCase();
+    let visibleCount = 0;
+    cards.forEach(card => {
+      const matches = card.dataset.providerName.includes(query) && (!selectedState || card.dataset.providerState === selectedState);
+      card.hidden = !matches;
+      if (matches) visibleCount++;
+      const markerEntry = markers.get(card.dataset.providerId);
+      if (markerEntry) {
+        if (matches && !map.hasLayer(markerEntry.marker)) markerEntry.marker.addTo(map);
+        if (!matches && map.hasLayer(markerEntry.marker)) map.removeLayer(markerEntry.marker);
+      }
+    });
+    const label = `${visibleCount} provider${visibleCount === 1 ? "" : "s"} found`;
+    resultCount.textContent = label; listSummary.textContent = label;
+    if (selectedId && !cards.some(card => card.dataset.providerId === selectedId && !card.hidden)) {
+      selectedId = null;
+      panel.innerHTML = '<div class="selected-provider-placeholder"><span class="donor-action-icon">⌖</span><div><strong>No selected provider matches these filters</strong><p>Change the search or state filter to see it again.</p></div></div>';
+    }
+  };
+  search.addEventListener("input", applyFilters);
+  stateFilter.addEventListener("change", applyFilters);
+  document.querySelectorAll("[data-select-provider]").forEach(button => button.addEventListener("click", () => selectProvider(button.dataset.selectProvider)));
+  const distanceButton = document.getElementById("distance-button"), locationStatus = document.getElementById("location-status");
+  distanceButton.addEventListener("click", () => {
+    if (!navigator.geolocation) { locationStatus.textContent = "Location is unavailable in this browser."; return; }
+    locationStatus.textContent = "Requesting location permission…";
+    navigator.geolocation.getCurrentPosition(position => {
+      origin = [position.coords.latitude, position.coords.longitude];
+      locationStatus.textContent = "Distances are available in provider map markers.";
+      markers.forEach(({ marker, provider }) => {
+        const distance = km(origin, provider.latLng).toFixed(1);
+        const popup = makePopup(provider);
+        const distanceLine = document.createElement("p"); distanceLine.textContent = `${distance} km away`;
+        popup.insertBefore(distanceLine, popup.lastChild); marker.setPopupContent(popup);
+      });
+    }, () => { locationStatus.textContent = "Location permission was unavailable. Search and state filters still work."; });
+  });
+})();
+</script>
+{% endblock %}

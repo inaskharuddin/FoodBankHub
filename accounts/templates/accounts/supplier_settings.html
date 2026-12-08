@@ -2,7 +2,7 @@
 {% block title %}Supplier profile{% endblock %}
 {% block breadcrumb %}Profile management{% endblock %}
 {% block content %}
-<section class="page-heading"><div><span class="eyebrow-green">ACCOUNT</span><h1>Profile management</h1><p>Update your business contact details and account email.</p></div><form method="post" action="{% url 'supplier_tour_restart' %}" data-tour-restart-form>{% csrf_token %}<button class="button button-secondary" type="submit">Restart dashboard guide</button></form></section>
+<section class="page-heading"><div><span class="eyebrow-green">ACCOUNT</span><h1>Profile management</h1><p>Update your business contact details and account email.</p></div><form method="post" action="{% url 'supplier_tour_restart' %}" data-tour-restart-form>{% csrf_token %}<button class="button button-tour" type="submit">Application tour</button></form></section>
 {% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
 <section class="settings-layout"><div class="form-panel supplier-profile-form">
   <h2>Business profile</h2><p class="muted">These details help providers identify and contact your business.</p>

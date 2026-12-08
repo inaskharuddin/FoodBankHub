@@ -54,23 +54,32 @@ def _verify_product_image(image_file):
     return image_file
 
 
-def _download_csv_product_image(url):
-    from PIL import Image, UnidentifiedImageError
-    from urllib.error import HTTPError, URLError
-
+def _validate_public_image_url(url):
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or parts.port not in (None, 443):
         raise ValueError("Invalid Image_URL (use a public HTTPS image link).")
     try:
         addresses = {ipaddress.ip_address(info[4][0]) for info in socket.getaddrinfo(parts.hostname, 443, type=socket.SOCK_STREAM)}
-        if not addresses or any(not address.is_global for address in addresses):
-            raise ValueError("Invalid Image_URL (private or local hosts are not allowed).")
-        class NoRedirect(HTTPRedirectHandler):
+    except (OSError, socket.gaierror):
+        raise ValueError("Invalid Image_URL (the image host could not be reached).")
+    if not addresses or any(not address.is_global for address in addresses):
+        raise ValueError("Invalid Image_URL (private or local hosts are not allowed).")
+    return parts
+
+
+def _download_csv_product_image(url):
+    from PIL import Image, UnidentifiedImageError
+    from urllib.error import HTTPError, URLError
+
+    try:
+        _validate_public_image_url(url)
+
+        class PublicImageRedirectHandler(HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
-                return None
-        opener = build_opener()
-        opener.handlers = [handler for handler in opener.handlers if not isinstance(handler, HTTPRedirectHandler)]
-        opener.add_handler(NoRedirect())
+                _validate_public_image_url(newurl)
+                return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+        opener = build_opener(PublicImageRedirectHandler())
         request = Request(url, headers={"User-Agent": "FoodBankHub product image importer"})
         with opener.open(request, timeout=5) as response:
             if response.status != 200 or not response.headers.get_content_type().startswith("image/"):
@@ -102,15 +111,11 @@ def inventory_list(request):
             ).update(price_per_unit=product.price)
     inventory = Inventory.objects.filter(provider=provider).select_related("item").order_by("item__name")
     stocked_count = 0
-    low_count = 0
     for record in inventory:
         stocked_count += int(record.quantity > 0)
-        record.is_low = record.quantity <= record.threshold_level
-        record.stock_width = min(100, round(record.quantity * 100 / max(record.threshold_level * 2, 1)))
-        low_count += int(record.is_low)
     return render(request, "inventory/inventory_list.html", {
         "inventory": inventory, "selected_supplier": relation,
-        "stocked_count": stocked_count, "low_count": low_count,
+        "stocked_count": stocked_count, "out_of_stock_count": inventory.filter(quantity=0).count(),
     })
 
 
@@ -124,19 +129,17 @@ def inventory_add(request):
     if request.method == "POST":
         product = get_object_or_404(products, product_id=request.POST.get("product"))
         quantity = _whole_number(request.POST.get("quantity"))
-        threshold = _whole_number(request.POST.get("threshold_level", "0"))
-        if quantity is None or threshold is None:
-            return render(request, "inventory/inventory_add.html", {"selected_supplier": relation, "supplier_products": products, "error": "Stock and threshold must be whole numbers zero or greater."})
+        if quantity is None:
+            return render(request, "inventory/inventory_add.html", {"selected_supplier": relation, "supplier_products": products, "error": "Stock must be a whole number zero or greater."})
         with transaction.atomic():
             inventory, created = Inventory.objects.get_or_create(
                 provider=provider, item=product.item,
-                defaults={"quantity": quantity, "price_per_unit": product.price, "threshold_level": threshold},
+                defaults={"quantity": quantity, "price_per_unit": product.price},
             )
             if not created:
                 inventory.quantity = quantity
                 inventory.price_per_unit = product.price
-                inventory.threshold_level = threshold
-                inventory.save(update_fields=["quantity", "price_per_unit", "threshold_level", "updated_at"])
+                inventory.save(update_fields=["quantity", "price_per_unit", "updated_at"])
         return redirect("inventory_list")
     return render(request, "inventory/inventory_add.html", {"selected_supplier": relation, "supplier_products": products})
 
@@ -146,12 +149,10 @@ def inventory_edit(request, inventory_id):
     inventory = get_object_or_404(Inventory, inventory_id=inventory_id, provider=request.user.provider_profile)
     if request.method == "POST":
         quantity = _whole_number(request.POST.get("quantity"))
-        threshold = _whole_number(request.POST.get("threshold_level", "0"))
-        if quantity is None or threshold is None:
-            return render(request, "inventory/inventory_edit.html", {"inventory": inventory, "error": "Stock and threshold must be whole numbers zero or greater."})
+        if quantity is None:
+            return render(request, "inventory/inventory_edit.html", {"inventory": inventory, "error": "Stock must be a whole number zero or greater."})
         inventory.quantity = quantity
-        inventory.threshold_level = threshold
-        inventory.save(update_fields=["quantity", "threshold_level", "updated_at"])
+        inventory.save(update_fields=["quantity", "updated_at"])
         return redirect("inventory_list")
     return render(request, "inventory/inventory_edit.html", {"inventory": inventory})
 
@@ -164,7 +165,7 @@ def inventory_delete(request, inventory_id):
         UrgentNeed.objects.filter(provider=inventory.provider, item=inventory.item, status="OPEN").update(status="FULFILLED", remaining_quantity=0)
         inventory.delete()
         return redirect("inventory_list")
-    return render(request, "inventory/inventory_delete.html", {"inventory": inventory})
+    return redirect("inventory_list")
 
 
 @role_required("SUPPLIER")
@@ -188,7 +189,7 @@ def supplier_product_list(request):
         "search": search, "selected_category": category, "selected_status": status,
         "product_count": SupplierProduct.objects.filter(supplier=supplier).count(),
         "active_count": SupplierProduct.objects.filter(supplier=supplier, status="ACTIVE").count(),
-        "low_stock_count": SupplierProduct.objects.filter(supplier=supplier, status="ACTIVE", stock__lte=10).count(),
+        "out_of_stock_count": SupplierProduct.objects.filter(supplier=supplier, status="ACTIVE", stock=0).count(),
     })
 
 
@@ -236,9 +237,16 @@ def supplier_product_upload(request):
                     supplier = request.user.supplier_profile
                     with transaction.atomic():
                         for row, price, stock, image in rows:
-                            item = Item.objects.create(name=row["name"][:200], category=row["category"][:100], unit=row["unit"][:50])
-                            SupplierProduct.objects.create(supplier=supplier, item=item, price=price, stock=stock, image=image)
-                    messages.success(request, f"Added {len(rows)} product(s) with valid images.")
+                            item, _ = Item.objects.get_or_create(
+                                name=row["name"][:200], category=row["category"][:100], unit=row["unit"][:50],
+                            )
+                            product = SupplierProduct.objects.filter(supplier=supplier, item=item).order_by("product_id").first()
+                            if product:
+                                product.price, product.stock, product.image, product.image_url, product.status = price, stock, image, row["image_url"], "ACTIVE"
+                                product.save()
+                            else:
+                                SupplierProduct.objects.create(supplier=supplier, item=item, price=price, stock=stock, image=image, image_url=row["image_url"], status="ACTIVE")
+                    messages.success(request, f"Added or updated {len(rows)} product(s) with valid images.")
                     return render(request, "inventory/supplier_product_upload.html", {
                         "active_nav": "products", "row_errors": row_errors,
                         "success_count": len(rows), "error": error,
@@ -283,10 +291,15 @@ def supplier_product_edit(request, product_id):
             stock = _whole_number(request.POST.get("stock"))
             status = request.POST.get("status", "ACTIVE")
             image = request.FILES.get("image")
+            image_url = request.POST.get("image_url", "").strip()
             if not price.is_finite() or price < 0 or stock is None or status not in {"ACTIVE", "INACTIVE"}:
                 raise ValueError
+            if len(image_url) > 2000:
+                raise ValueError("Image_URL must be 2,000 characters or fewer.")
             if image:
                 _verify_product_image(image)
+            elif image_url and (image_url != product.image_url or not product.image):
+                image = _download_csv_product_image(image_url)
             elif not product.image:
                 raise ValueError("Product image is required for donors to see.")
         except (InvalidOperation, ValueError) as exc:
@@ -295,6 +308,9 @@ def supplier_product_edit(request, product_id):
             product.price, product.stock, product.status = price, stock, status
             if image:
                 product.image = image
+                product.image_url = "" if request.FILES.get("image") else image_url
+            else:
+                product.image_url = image_url
             product.save()
             _sync_supplier_product_prices(product)
             return redirect("supplier_product_list")
@@ -309,7 +325,7 @@ def supplier_product_delete(request, product_id):
         product.save(update_fields=["status", "updated_at"])
         _sync_supplier_product_prices(product)
         return redirect("supplier_product_list")
-    return render(request, "inventory/supplier_product_delete.html", {"active_nav": "products", "product": product})
+    return redirect("supplier_product_list")
 
 
 @role_required("PROVIDER")
@@ -372,7 +388,7 @@ def low_stock_alerts(request):
     period_end = today + timedelta(days=forecast_days)
     rows = list(Inventory.objects.filter(provider=provider).values(
         "item_id", "item__name", "item__category", "item__unit",
-    ).annotate(current_stock=Sum("quantity"), threshold_level=Sum("threshold_level")).order_by("item__name"))
+    ).annotate(current_stock=Sum("quantity")).order_by("item__name"))
     forecasts = current_forecasts(provider).filter(forecast_date__gt=today, forecast_date__lte=period_end).values("item_id").annotate(forecast_demand=Sum("predicted_quantity"))
     forecast_by_item = {row["item_id"]: row["forecast_demand"] for row in forecasts}
     alerts, missing = [], []
@@ -381,27 +397,26 @@ def low_stock_alerts(request):
             missing.append(row)
         demand = Decimal(forecast_by_item.get(row["item_id"], 0) or 0)
         stock = Decimal(row["current_stock"] or 0)
-        threshold = Decimal(row["threshold_level"] or 0)
         required = (demand * Decimal("1.1")).quantize(Decimal("0.01"))
         shortage = max(Decimal("0"), required - stock).quantize(Decimal("0.01"))
-        if shortage > 0 or stock <= threshold:
+        if shortage > 0:
             coverage_hours = (stock / (demand / Decimal(forecast_days)) * Decimal(24)) if demand > 0 else None
             supplier_product = SupplierProduct.objects.filter(
                 supplier__provider_relationships__provider=provider,
                 supplier__provider_relationships__status="ACTIVE",
                 item_id=row["item_id"], status="ACTIVE",
             ).first()
-            suggested_order = ceil(max(shortage, threshold - stock, Decimal("0")))
+            suggested_order = ceil(shortage)
             if supplier_product:
                 suggested_order = min(suggested_order, supplier_product.stock)
             alerts.append({
                 "item_id": row["item_id"], "name": row["item__name"], "category": row["item__category"], "unit": row["item__unit"],
                 "forecast_demand": demand, "required_stock": required, "current_stock": stock,
-                "threshold_level": threshold, "shortage": shortage,
+                "shortage": shortage,
                 "suggested_order": suggested_order,
                 "product_id": supplier_product.product_id if supplier_product else None,
                 "priority": "HIGH" if coverage_hours is not None and coverage_hours < 48 else "NORMAL",
-                "reason": "Less than 48 hours of projected stock remains." if coverage_hours is not None and coverage_hours < 48 else ("Forecast demand exceeds stock with safety buffer." if shortage > 0 else "Stock is at or below threshold."),
+                "reason": "Less than 48 hours of projected stock remains." if coverage_hours is not None and coverage_hours < 48 else "Forecast demand exceeds stock with safety buffer.",
             })
     from inventory.notifications import email_new_low_stock_alerts
     from inventory.models import LowStockAlert

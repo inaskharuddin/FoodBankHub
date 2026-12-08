@@ -26,8 +26,6 @@ class Inventory(models.Model):
         default=0
     )
 
-    threshold_level = models.PositiveIntegerField(default=0)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

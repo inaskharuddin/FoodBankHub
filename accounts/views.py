@@ -785,6 +785,22 @@ def admin_provider_asset(request, user_id, asset):
     return response
 
 
+@role_required("PROVIDER")
+def provider_profile_asset(request, asset):
+    from django.http import FileResponse, Http404
+    provider = request.user.provider_profile
+    field_name = {"photo": "photo", "document": "service_document"}.get(asset)
+    if not field_name:
+        raise Http404
+    uploaded = getattr(provider, field_name)
+    if not uploaded:
+        raise Http404
+    response = FileResponse(uploaded.open("rb"), as_attachment=asset == "document",
+                            filename=uploaded.name.rsplit("/", 1)[-1])
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 @role_required("ADMIN")
 def supplier_license(request, supplier_id):
     from django.http import FileResponse
@@ -801,7 +817,8 @@ def provider_tour_complete(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     request.user.provider_tour_completed = True
-    request.user.save(update_fields=["provider_tour_completed"])
+    request.user.application_tour_completed = True
+    request.user.save(update_fields=["provider_tour_completed", "application_tour_completed"])
     return JsonResponse({"ok": True})
 
 
@@ -810,7 +827,8 @@ def supplier_tour_complete(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     request.user.supplier_tour_completed = True
-    request.user.save(update_fields=["supplier_tour_completed"])
+    request.user.application_tour_completed = True
+    request.user.save(update_fields=["supplier_tour_completed", "application_tour_completed"])
     return JsonResponse({"ok": True})
 
 
@@ -819,7 +837,8 @@ def supplier_tour_restart(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     request.user.supplier_tour_completed = False
-    request.user.save(update_fields=["supplier_tour_completed"])
+    request.user.application_tour_completed = False
+    request.user.save(update_fields=["supplier_tour_completed", "application_tour_completed"])
     messages.success(request, "Your dashboard guide has restarted.")
     return redirect("supplier_dashboard")
 
@@ -829,9 +848,40 @@ def provider_tour_restart(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     request.user.provider_tour_completed = False
-    request.user.save(update_fields=["provider_tour_completed"])
+    request.user.application_tour_completed = False
+    request.user.save(update_fields=["provider_tour_completed", "application_tour_completed"])
     messages.success(request, "Your provider guide has restarted. Follow the steps to explore your dashboard.")
     return redirect("provider_dashboard")
+
+
+@login_required
+def application_tour_complete(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if request.user.role not in {"ADMIN", "DONOR", "NEEDY", "PROVIDER", "SUPPLIER"}:
+        return JsonResponse({"ok": False}, status=403)
+    request.user.application_tour_completed = True
+    request.user.save(update_fields=["application_tour_completed"])
+    return JsonResponse({"ok": True})
+
+
+@login_required
+def application_tour_restart(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if request.user.role not in {"ADMIN", "DONOR", "NEEDY", "PROVIDER", "SUPPLIER"}:
+        return redirect("login")
+    request.user.application_tour_completed = False
+    fields = ["application_tour_completed"]
+    if request.user.role == "PROVIDER":
+        request.user.provider_tour_completed = False
+        fields.append("provider_tour_completed")
+    elif request.user.role == "SUPPLIER":
+        request.user.supplier_tour_completed = False
+        fields.append("supplier_tour_completed")
+    request.user.save(update_fields=fields)
+    messages.success(request, "Your Application tour is ready to replay.")
+    return redirect_by_role(request.user)
 
 
 @role_required("PROVIDER")
@@ -922,7 +972,7 @@ def provider_dashboard(request):
     return render(request, "accounts/provider_dashboard.html", {
         "provider": provider,
         "selected_supplier": selected_supplier,
-        "low_stock_count": Inventory.objects.filter(provider=provider, quantity__lte=F("threshold_level")).count(),
+        "out_of_stock_count": Inventory.objects.filter(provider=provider, quantity=0).count(),
         "latest_forecast_run": ForecastRun.latest_for_provider(provider),
         "provider_self_report_token": provider_self_report_token,
         "inventory_count": Inventory.objects.filter(provider=provider).count(),

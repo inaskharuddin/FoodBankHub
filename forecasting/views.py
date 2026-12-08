@@ -131,6 +131,23 @@ def historical_data(request):
     if not products.exists():
         return _error(request, "Your selected supplier has no active products yet.", supplier_relationship, products, history)
 
+    if request.method == "POST" and request.POST.get("action") == "edit_history":
+        record = get_object_or_404(history, history_id=request.POST.get("record_id"))
+        raw_quantity = request.POST.get("quantity", "").strip()
+        try:
+            if not raw_quantity.isascii() or not raw_quantity.isdecimal():
+                raise ValueError
+            quantity = int(raw_quantity)
+            if quantity > 2_147_483_647:
+                raise ValueError
+        except ValueError:
+            return _error(request, "Enter a whole-number quantity of zero or more.", supplier_relationship, products, history)
+
+        record.quantity = quantity
+        record.save(update_fields=["quantity"])
+        messages.success(request, "Historical record updated.")
+        return redirect(f"{reverse('historical_data')}?item={record.item_id}&month={record.date:%Y-%m}")
+
     if request.method == "POST" and request.POST.get("action") == "upload_actual":
         upload = request.FILES.get("csv_file")
         if not upload:
@@ -255,6 +272,9 @@ def view_forecast(request):
     previous_runs = snapshot_runs[1:]
     comparison_run = None
     snapshot_menu_runs = []
+    for forecast in future:
+        forecast.comparison_quantity = None
+        forecast.comparison_delta = None
     if previous_runs:
         requested_run_id = request.GET.get("compare_run")
         comparison_run = next(
@@ -340,6 +360,7 @@ def view_forecast(request):
         }
         chart_data.append({
             "name": group["item"].name,
+            "category": group["item"].category,
             "unit": group["item"].unit,
             "labels": [f"{row.forecast_date.strftime('%b')} {row.forecast_date.day}" for row in rows],
             "values": [float(row.predicted_quantity or 0) for row in rows],

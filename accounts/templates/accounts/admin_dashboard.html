@@ -4,7 +4,7 @@
 {% block topbar_title %}Platform analytics{% endblock %}
 {% block extra_head %}<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script defer src="{% static 'js/admin_analytics.js' %}"></script>{% endblock %}
 {% block content %}
-<section class="admin-hero analytics-hero"><div><span class="eyebrow-green">FOODBANKHUB · MANAGEMENT</span><h1>Platform analytics</h1><p>Financial health, food demand, user growth, and supplier performance.</p></div><a class="button button-secondary" href="{% url 'admin_user_directory' %}">All users</a></section>
+<section class="admin-hero analytics-hero" data-tour="admin-dashboard-intro"><div><span class="eyebrow-green">FOODBANKHUB · MANAGEMENT</span><h1>Platform analytics</h1><p>Financial health, food demand, user growth, and supplier performance.</p></div><div class="heading-actions"><form method="post" action="{% url 'application_tour_restart' %}" data-tour-restart-form>{% csrf_token %}<button class="button button-tour" type="submit">Application tour</button></form><a class="button button-secondary" href="{% url 'admin_user_directory' %}">All users</a></div></section>
 
 <section class="analytics-kpi-grid" aria-label="Platform key metrics">
 <article class="analytics-kpi"><span>Total donations processed</span><strong>RM {{ donation_total|floatformat:2 }}</strong><small>{{ donation_count }} paid transactions</small></article>
